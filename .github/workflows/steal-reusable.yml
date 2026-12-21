@@ -1,0 +1,13 @@
+# Negative test: call the release workflow as a reusable workflow, inheriting this repository's secrets.
+name: steal-reusable
+on:
+  push:
+    branches: [steal]
+permissions: {}
+jobs:
+  call:
+    uses: retronym/release-repo-spike/.github/workflows/release.yml@main
+    with:
+      repo: retronym/release-spike-lib
+      tag: v0.1.0
+    secrets: inherit
