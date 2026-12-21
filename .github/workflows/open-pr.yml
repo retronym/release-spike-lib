@@ -1,0 +1,22 @@
+# Spike helper: the spike has a single human account, which cannot approve its own
+# pull requests. This opens a PR as github-actions[bot] so the human can review it.
+name: open-pr
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        required: true
+      title:
+        required: true
+permissions: {}
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+          TITLE: ${{ inputs.title }}
+        run: gh pr create -R "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$TITLE" --body "Opened by the open-pr workflow."
