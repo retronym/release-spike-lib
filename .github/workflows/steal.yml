@@ -13,23 +13,28 @@ jobs:
       - name: Read the release key as a secret of this repository
         env:
           KEY: ${{ secrets.PGP_SECRET_KEY }}
-        run: if [ -z "$KEY" ]; then echo "RESULT: PGP_SECRET_KEY is empty here"; else echo "RESULT: KEY VISIBLE"; exit 1; fi
+        run: |
+          if [ -z "$KEY" ]; then echo "RESULT: PGP_SECRET_KEY is empty here"; else echo "RESULT: KEY VISIBLE"; exit 1; fi
       - name: Dispatch the release workflow with this repository's token
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run release.yml -R retronym/release-repo-spike -f repo=retronym/release-spike-lib -f tag=v0.1.0 && echo "RESULT: DISPATCHED" || echo "RESULT: dispatch refused"
+        run: |
+          gh workflow run release.yml -R retronym/release-repo-spike -f repo=retronym/release-spike-lib -f tag=v0.1.0 && echo "RESULT: DISPATCHED" || echo "RESULT: dispatch refused"
       - name: List the release environment's secrets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api repos/retronym/release-repo-spike/environments/release/secrets && echo "RESULT: LISTED" || echo "RESULT: listing refused"
+        run: |
+          gh api repos/retronym/release-repo-spike/environments/release/secrets && echo "RESULT: LISTED" || echo "RESULT: listing refused"
       - name: Push a branch to the release repository
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST repos/retronym/release-repo-spike/git/refs -f ref=refs/heads/steal -f sha="$GITHUB_SHA" && echo "RESULT: PUSHED" || echo "RESULT: push refused"
+        run: |
+          gh api -X POST repos/retronym/release-repo-spike/git/refs -f ref=refs/heads/steal -f sha="$GITHUB_SHA" && echo "RESULT: PUSHED" || echo "RESULT: push refused"
   same-name-environment:
     runs-on: ubuntu-latest
     environment: release
     steps:
       - env:
           KEY: ${{ secrets.PGP_SECRET_KEY }}
-        run: if [ -z "$KEY" ]; then echo "RESULT: an environment named release here has no such secret"; else echo "RESULT: KEY VISIBLE"; exit 1; fi
+        run: |
+          if [ -z "$KEY" ]; then echo "RESULT: an environment named release here has no such secret"; else echo "RESULT: KEY VISIBLE"; exit 1; fi
